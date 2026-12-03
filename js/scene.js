@@ -246,7 +246,7 @@ export class Scene {
     this._callout_y = this._note_y;
     this._callout_max_h = Math.max(
       0.030, 2 * ((this.hud.y - this.hud.h / 2) - this._callout_y - 0.006));
-    this.popup = { t: 0, duration: 1.4, active: false, reward: 0, positions: [],
+    this.popup = { t: 0, duration: 1.0, active: false, reward: 0, positions: [],
                    text: '', textH: 0.10, color: COL_GAIN };
     this.warning = { t: 0, duration: 1.2, active: false, text: 'Too slow!' };
 

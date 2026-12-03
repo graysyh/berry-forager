@@ -21,10 +21,10 @@ export const cfg = {
   GRID_SLOTS: 10,
 
   // Minigame timing
-  HAND_SPEED: 0.55,
-  HAND_SPEED_JITTER: 0.10,
+  HAND_SPEED: 0.50,          // 0.2 s per bunch (trial-structure figure, 2026-12-03)
+  HAND_SPEED_JITTER: 0.0,
   LADDER_REVEAL_S: 0.60,
-  MINIGAME_TIMEOUT: null,
+  MINIGAME_TIMEOUT: 4.0,     // s; no press = 0 berries
   RANDOM_SWEEP_START: true,
   KEY_PICK: 'space',
   ENTER_FRAC: 0.45,
@@ -41,10 +41,10 @@ export const cfg = {
 
   // Session
   RUN_DURATION: 10 * 60.0,
-  PROMPT_RESPONSE_WINDOW: 2.5,
-  REVEAL_HOLD_RANGE: [0.0, 0.6],
-  GRAB_HOLD_RANGE: [0.1, 0.3],
-  FEEDBACK_HOLD_RANGE: [0.8, 3.0],
+  PROMPT_RESPONSE_WINDOW: 3.0,
+  REVEAL_HOLD_RANGE: [0.4, 0.4],    // reveal 0.6 + 0.4 = bush up 1 s
+  GRAB_HOLD_RANGE: [0.2, 0.2],      // berries come off 0.2 s after the press
+  FEEDBACK_HOLD_RANGE: [1.0, 1.0],  // "+n" 1 s, then to the next whole second
   PROMPT_FB_HOLD: 0.18,
   DECISION_GAP_RANGE: [2, 6],
   SEARCH_FADE_S: 0.6,
@@ -54,7 +54,7 @@ export const cfg = {
   LOCK_ONSETS_TO_GRID: true,
   ONSET_GRID_S: 1.0,
   ONSET_GRID_EPS_S: 0.05,
-  TIMING_VERSION: 5,
+  TIMING_VERSION: 6,
 
   // MVT rates
   ARR_EWMA_HALFLIVES: [20.0, 90.0],
