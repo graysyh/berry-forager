@@ -20,6 +20,12 @@ function gridUp(t) {
 }
 
 export function sampleCycle(pressS, rtS, rng, leaving = false) {
+  if (cfg.FIXED_HARVEST_CYCLE) {
+    let t = cfg.HARVEST_SEGMENT_S + cfg.PROMPT_RESPONSE_WINDOW;
+    t += jitterInt(...cfg.DECISION_GAP_RANGE, rng);
+    if (leaving) t += rng.choice(cfg.TRAVEL_TIMES);
+    return t;
+  }
   let t = cfg.LADDER_REVEAL_S + jitter(...cfg.REVEAL_HOLD_RANGE, rng);
   const timeout = cfg.MINIGAME_TIMEOUT !== null ? cfg.MINIGAME_TIMEOUT
                                                  : 2.0 / cfg.HAND_SPEED;

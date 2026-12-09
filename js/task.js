@@ -59,7 +59,7 @@ async function runMinigame(sync, scene, runDuration, lad, totalReward, ids) {
   const empty = lad.peak === 0;
 
   // Phase 1: reveal
-  let [status] = await sync.align(() => { scene.beginFrame(); scene.drawFixation(); }, runDuration);
+  let [status, trialT0] = await sync.align(() => { scene.beginFrame(); scene.drawFixation(); }, runDuration);
   if (status !== 'ok') return { aborted: status };
 
   scene.begin_harvest();
@@ -155,7 +155,9 @@ async function runMinigame(sync, scene, runDuration, lad, totalReward, ids) {
   sync.begin(timedOut ? 'timeout' : 'outcome',
              { reward, timed_out: timedOut ? 1 : 0, tier_value: timedOut ? '' : tierValue, ...tags });
   const outcomeT = sync.now();
-  const fbEnd = sync.now() + feedbackHold;
+  // FIXED_HARVEST_CYCLE: hold to the end of the fixed bush -> prompt segment.
+  const fbEnd = cfg.FIXED_HARVEST_CYCLE ? trialT0 + cfg.HARVEST_SEGMENT_S
+                                       : sync.now() + feedbackHold;
   while (sync.now() < fbEnd) {
     if (sync.now() >= runDuration) break;
     if (sync.poll([cfg.KEY_QUIT]).length) return { aborted: 'abort' };
@@ -212,7 +214,10 @@ async function runPrompt(sync, scene, logger, runDuration, a) {
       }
       if (elapsed >= cfg.PROMPT_RESPONSE_WINDOW) { choice = 'missed'; missed = true; rt = null; break; }
     }
-    if (responseAt !== null && nowRun - responseAt >= cfg.PROMPT_FB_HOLD) break;
+    // FIXED_HARVEST_CYCLE: the lit button stays up for the whole window.
+    if (responseAt !== null && (cfg.FIXED_HARVEST_CYCLE
+        ? elapsed >= cfg.PROMPT_RESPONSE_WINDOW
+        : nowRun - responseAt >= cfg.PROMPT_FB_HOLD)) break;
     if (nowRun >= runDuration) { choice = 'run_end'; missed = true; rt = null; break; }
     promptDraw();
     await sync.flip();

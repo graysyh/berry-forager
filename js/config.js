@@ -42,6 +42,10 @@ export const cfg = {
   // Session
   RUN_DURATION: 10 * 60.0,
   PROMPT_RESPONSE_WINDOW: 3.0,
+  // Fixed harvest cycle (TIMING_VERSION 7): bush -> prompt always
+  // HARVEST_SEGMENT_S, prompt always the whole window; only the fade jitters.
+  FIXED_HARVEST_CYCLE: true,
+  HARVEST_SEGMENT_S: 6.0,
   REVEAL_HOLD_RANGE: [0.4, 0.4],    // reveal 0.6 + 0.4 = bush up 1 s
   GRAB_HOLD_RANGE: [0.2, 0.2],      // berries come off 0.2 s after the press
   FEEDBACK_HOLD_RANGE: [1.0, 1.0],  // "+n" 1 s, then to the next whole second
@@ -54,7 +58,7 @@ export const cfg = {
   LOCK_ONSETS_TO_GRID: true,
   ONSET_GRID_S: 1.0,
   ONSET_GRID_EPS_S: 0.05,
-  TIMING_VERSION: 6,
+  TIMING_VERSION: 7,
 
   // MVT rates
   ARR_EWMA_HALFLIVES: [20.0, 90.0],
