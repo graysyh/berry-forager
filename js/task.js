@@ -328,7 +328,7 @@ async function runPatch(sync, scene, logger, runId, patchId, runDuration, state)
 
     state.prompt_id += 1;
     nPrompts += 1;
-    const nextLad = makeLadder(nHarvests, rng, patchR0);
+    const nextLad = makeLadder(nHarvests, rng, patchR0, lad);
     const pickSlot = res.pick_slot;
     const harvested = lad;
     const bgDraw = () => { scene.draw_patch(); scene.draw_skyline(harvested, 1.0, pickSlot); };

@@ -69,8 +69,18 @@ function growBunch(nominal, rng) {
   return Math.trunc(Math.max(cfg.MIN_REWARD, Math.min(cfg.MAX_REWARD, v)));
 }
 
+// The smallest bush under NO_EMPTY_BRANCHES: this many single berries.
+const MIN_BUSH = 2;
+
+export function bushBerries(lad) {
+  return lad.values.reduce((sum, v, i) => sum + v * lad.slotCounts[i], 0);
+}
+
 // {values, edges, peak, floor, peakCenter, slotCounts} — see ladder.py.
-export function makeLadder(nHarvests, rng, r0 = null) {
+// `prev` is this bush's previous ladder (null when new). Under
+// NO_EMPTY_BRANCHES, a bush that has reached the minimum stays there: the
+// random bunch sizes can't make it grow back.
+export function makeLadder(nHarvests, rng, r0 = null, prev = null) {
   let peak = peakValue(nHarvests, r0);
   if (cfg.NO_EMPTY_BRANCHES) peak = Math.max(peak, 1);
   const values = tierValues(peak);
@@ -90,9 +100,10 @@ export function makeLadder(nHarvests, rng, r0 = null) {
     for (let c = 0; c < counts[t]; c++) columns.push(growBunch(v, rng));
   });
   if (cfg.NO_EMPTY_BRANCHES) {
+    if (prev !== null && bushBerries(prev) <= MIN_BUSH) columns.fill(0);
     // At least 2 branches with berries, so the smallest bush is 1 + 1.
     let have = columns.filter(v => v > 0).length;
-    for (let c = 0; c < columns.length && have < 2; c++) {
+    for (let c = 0; c < columns.length && have < MIN_BUSH; c++) {
       if (columns[c] <= 0) { columns[c] = 1; have += 1; }
     }
   }

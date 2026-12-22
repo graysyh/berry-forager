@@ -62,20 +62,42 @@ const EV_DRAWS = 1000;
 const evCache = new Map();
 
 // [perfect-aim, blind-press] expected berries with n harvests taken,
-// averaged over ladders from a fixed seed (see mvt._ladder_ev).
+// averaged over ladders from a fixed seed (see mvt._ladder_ev). Under
+// NO_EMPTY_BRANCHES a ladder depends on the one before it (the minimum
+// sticks), so there the average is over EV_DRAWS bushes, each followed
+// harvest by harvest.
 export function ladderEv(n, r0 = null) {
+  if (cfg.NO_EMPTY_BRANCHES) return bushEv(n, r0);
   const key = `${n}|${r0}`;
   if (evCache.has(key)) return evCache.get(key);
   const rng = new PyRandom(0);
+  const out = meanEv(Array.from({ length: EV_DRAWS }, () => makeLadder(n, rng, r0)));
+  evCache.set(key, out);
+  return out;
+}
+
+function meanEv(ladders) {
   let peak = 0.0, chance = 0.0;
-  for (let i = 0; i < EV_DRAWS; i++) {
-    const lad = makeLadder(n, rng, r0);
+  for (const lad of ladders) {
     peak += peakExpectedValue(lad);
     chance += chanceExpectedValue(lad);
   }
-  const out = [peak / EV_DRAWS, chance / EV_DRAWS];
-  evCache.set(key, out);
-  return out;
+  return [peak / ladders.length, chance / ladders.length];
+}
+
+const bushSims = new Map();   // r0 -> { rng, ladders, evs: [ev at n = 0, 1, ...] }
+
+function bushEv(n, r0) {
+  if (!bushSims.has(r0)) {
+    bushSims.set(r0, { rng: new PyRandom(0), ladders: Array(EV_DRAWS).fill(null), evs: [] });
+  }
+  const sim = bushSims.get(r0);
+  while (sim.evs.length <= n) {
+    const k = sim.evs.length;
+    sim.ladders = sim.ladders.map(prev => makeLadder(k, sim.rng, r0, prev));
+    sim.evs.push(meanEv(sim.ladders));
+  }
+  return sim.evs[n];
 }
 
 export function harvestGain(n, r0 = null, hitRate = 1.0, timeoutRate = 0.0) {

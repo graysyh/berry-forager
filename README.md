@@ -19,7 +19,7 @@ is good to about one refresh.
 
 The main page runs version 2, a variant that is not in the PsychoPy task
 yet: bushes never run dry (the smallest bush has two branches with one berry
-each), the highlight only visits branches that still have berries, and the
+each) and never grow back once they are down to that, the highlight only visits branches that still have berries, and the
 MVT "blind press" value averages over those branches only. It is one flag,
 `NO_EMPTY_BRANCHES` in `js/config.js`, which `index.html` turns on. `?v1`
 runs the original bushes, which still match the Python value for value;
