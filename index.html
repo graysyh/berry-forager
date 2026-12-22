@@ -31,6 +31,9 @@
   .keys { margin-top: 16px; font-size: 13px; color: var(--soft); line-height: 1.7; }
   kbd { background: #fff; border: 1px solid #c9c4b5; border-bottom-width: 2px; border-radius: 5px;
         padding: 0 6px; font: 600 12px "Open Sans", sans-serif; }
+  .card.wide { width: min(600px, 100%); max-height: 100%; overflow: auto; }
+  .card.wide ol { margin: 14px 0; padding-left: 22px; } .card.wide li { margin: 9px 0; }
+  .card.wide p, .card.wide li { font-size: 16px; line-height: 1.5; }
   .err { color: #a3261f; font-size: 13px; margin-top: 10px; }
   [hidden] { display: none !important; }
 </style>
@@ -58,6 +61,26 @@
     </div>
     <div class="err" id="err" hidden></div>
   </form>
+</div>
+
+<div class="overlay" id="instructions" hidden>
+  <div class="card wide">
+    <h1>How to play</h1>
+    <p>Collect as many berries as you can in <b id="insDur"></b>.</p>
+    <ol>
+      <li><b>Pick.</b> A highlight moves along the branches of a bush. Press <kbd>Space</kbd>
+        to pick the highlighted branch. You get the berries on that branch, so try to stop
+        on a big bunch. You have <span id="insPick"></span> seconds, or you get nothing.</li>
+      <li><b>Choose.</b> After each pick, decide what to do next. You have
+        <span id="insPrompt"></span> seconds to answer.<br>
+        <kbd>F</kbd> Continue picking here<br>
+        <kbd>J</kbd> Find new bush</li>
+    </ol>
+    <p>The more you pick from a bush, the fewer berries it tends to have left.
+      A new bush is full of berries, but walking to it takes time, and the clock keeps running.</p>
+    <p>It is up to you when to stay and when to move on.</p>
+    <button id="insGo">Continue</button>
+  </div>
 </div>
 
 <div class="overlay" id="done" hidden>
@@ -131,7 +154,18 @@ function sessionInfo() {
 $('form').addEventListener('submit', e => {
   e.preventDefault();
   if (!assets) return;
-  start(sessionInfo(), $('fs').checked);
+  const info = sessionInfo();
+  const min = info.run_duration_s / 60;
+  $('insDur').textContent = `${min} minute${min === 1 ? '' : 's'}`;
+  $('insPick').textContent = cfg.MINIGAME_TIMEOUT;
+  $('insPrompt').textContent = cfg.PROMPT_RESPONSE_WINDOW;
+  $('setup').hidden = true;
+  $('instructions').hidden = false;
+  $('insGo').focus();
+  $('insGo').onclick = () => {
+    $('instructions').hidden = true;
+    start(info, info.fullscreen);
+  };
 });
 $('restart').onclick = () => location.reload();
 
